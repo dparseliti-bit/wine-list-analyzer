@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wine List Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Wine List Analyzer</h1>
+            <a href="/download" class="btn download-btn">Download App</a>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="upload">Upload Wine List</button>
+            <button class="tab-btn" data-tab="featured">Pinot Noir & Chardonnay</button>
+            <button class="tab-btn" data-tab="full-list">Full List with Suppliers</button>
+        </nav>
+
+        <!-- Upload Tab -->
+        <div id="upload" class="tab-content active">
+            <div class="upload-section">
+                <h2>Add Wine List</h2>
+
+                <div class="form-group">
+                    <label for="restaurant-name">Restaurant Name *</label>
+                    <input type="text" id="restaurant-name" placeholder="Enter restaurant name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Service Type *</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="service-type" value="glass"> By the Glass
+                        </label>
+                        <label>
+                            <input type="radio" name="service-type" value="bottle" checked> By the Bottle
+                        </label>
+                    </div>
+                </div>
+
+                <div class="input-methods">
+                    <div class="input-method">
+                        <h3>Upload Image</h3>
+                        <div class="drop-zone" id="image-drop-zone">
+                            <p>Drop image here or click to upload</p>
+                            <input type="file" id="image-input" accept="image/*" hidden>
+                        </div>
+                        <div id="image-preview"></div>
+                    </div>
+
+                    <div class="input-method">
+                        <h3>Upload File</h3>
+                        <div class="drop-zone" id="file-drop-zone">
+                            <p>Drop file here or click to upload</p>
+                            <input type="file" id="file-input" accept=".txt,.csv,.pdf" hidden>
+                        </div>
+                        <div id="file-preview"></div>
+                    </div>
+
+                    <div class="input-method">
+                        <h3>Enter URL</h3>
+                        <input type="url" id="url-input" placeholder="https://example.com/wine-list">
+                    </div>
+
+                    <div class="input-method">
+                        <h3>Paste Wine List</h3>
+                        <textarea id="text-input" rows="6" placeholder="Paste your wine list here..."></textarea>
+                    </div>
+                </div>
+
+                <button id="parse-btn" class="btn primary">Analyze Wine List</button>
+                <div id="parse-status" class="status"></div>
+            </div>
+
+            <div class="results-section" id="parse-results" style="display: none;">
+                <h2>Parsed Wines</h2>
+                <div class="wine-tabs">
+                    <button class="wine-tab-btn active" data-wine-tab="by-glass">By the Glass</button>
+                    <button class="wine-tab-btn" data-wine-tab="by-bottle">By the Bottle</button>
+                </div>
+                <div id="by-glass" class="wine-tab-content active">
+                    <table id="glass-wines-table">
+                        <thead>
+                            <tr>
+                                <th>Wine Name</th>
+                                <th>Grape</th>
+                                <th>Country</th>
+                                <th>Region</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div id="by-bottle" class="wine-tab-content">
+                    <table id="bottle-wines-table">
+                        <thead>
+                            <tr>
+                                <th>Wine Name</th>
+                                <th>Grape</th>
+                                <th>Country</th>
+                                <th>Region</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured Wines Tab (Pinot Noir & Chardonnay) -->
+        <div id="featured" class="tab-content">
+            <h2>Featured Wines</h2>
+
+            <div class="form-group">
+                <label for="featured-restaurant-select">Select Restaurant</label>
+                <select id="featured-restaurant-select">
+                    <option value="">-- Select a Restaurant --</option>
+                </select>
+            </div>
+
+            <button id="load-featured-btn" class="btn primary">Load Featured Wines</button>
+
+            <div id="featured-results" style="display: none;">
+                <h3 id="featured-restaurant-name"></h3>
+
+                <div class="featured-section">
+                    <h4>Pinot Noir</h4>
+                    <table id="pinot-noir-table">
+                        <thead>
+                            <tr>
+                                <th>Wine Name</th>
+                                <th>Grape</th>
+                                <th>Country</th>
+                                <th>Region</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <p id="no-pinot-noir" class="no-data" style="display: none;">No Pinot Noir wines found on this list.</p>
+                </div>
+
+                <div class="featured-section">
+                    <h4>Chardonnay</h4>
+                    <table id="chardonnay-table">
+                        <thead>
+                            <tr>
+                                <th>Wine Name</th>
+                                <th>Grape</th>
+                                <th>Country</th>
+                                <th>Region</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <p id="no-chardonnay" class="no-data" style="display: none;">No Chardonnay wines found on this list.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full List with Suppliers Tab -->
+        <div id="full-list" class="tab-content">
+            <h2>Full Wine List with Suppliers</h2>
+
+            <div class="form-group">
+                <label for="full-restaurant-select">Select Restaurant</label>
+                <select id="full-restaurant-select">
+                    <option value="">-- Select a Restaurant --</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button id="load-full-list-btn" class="btn primary">Load Full List with Suppliers</button>
+                <button id="refresh-suppliers-btn" class="btn refresh">Refresh All Suppliers</button>
+            </div>
+            <p class="note">Note: Supplier and distributor information will be looked up via ChatGPT if not already in the database. Click "Edit" on any row to manually correct, or "Refresh All" to re-lookup everything.</p>
+
+            <div id="full-list-loading" class="loading" style="display: none;">
+                <p>Loading supplier and distributor information... This may take a moment.</p>
+            </div>
+
+            <div id="full-list-results" style="display: none;">
+                <h3 id="full-restaurant-name"></h3>
+
+                <table id="full-wines-table">
+                    <thead>
+                        <tr>
+                            <th>Wine Name</th>
+                            <th>Grape</th>
+                            <th>Country</th>
+                            <th>Region</th>
+                            <th>Price</th>
+                            <th>Supplier/Producer</th>
+                            <th>Distributor</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

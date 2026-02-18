@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+instance/
+uploads/*
+!uploads/.gitkeep
+.env
+*.db
+server.log
+venv/
+.venv/
+nul
+New folder/
